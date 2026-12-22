@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<!--
+    ================= CONFIGURACAO DA MUSICA =================
+    Link do YouTube usado:
+    https://youtu.be/13lbu1Vo-_w?si=bcEPmReDtVEGM2nz
+-->
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificação</title>
+    <style>
+        /* Reset e Estilos Gerais */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* ================= TELA INICIAL (PRETA E SIMPLES) ================= */
+        #login-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100%;
+            background-color: #000000;
+            text-align: center;
+            padding: 20px;
+            color: #e0e0e0;
+        }
+
+        #login-screen p {
+            font-size: 1.25rem;
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        #nome-input {
+            padding: 8px 12px;
+            font-size: 1rem;
+            width: 290px;
+            max-width: 90%;
+            background-color: #111;
+            color: #fff;
+            border: 1px solid #444;
+            margin-bottom: 12px;
+            outline: none;
+            text-align: center;
+        }
+
+        #nome-input:focus {
+            border-color: #00ff88;
+        }
+
+        #btn-verificar {
+            padding: 8px 24px;
+            font-size: 1rem;
+            cursor: pointer;
+            background-color: #222;
+            color: #fff;
+            border: 1px solid #555;
+            transition: background 0.2s;
+        }
+
+        #btn-verificar:hover {
+            background-color: #333;
+        }
+
+        #msg-status {
+            margin-top: 18px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            min-height: 28px;
+            font-family: monospace;
+        }
+
+        /* ================= TELA DE FESTA ================= */
+        #party-screen {
+            display: none;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            color: #ffffff;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Canvas de Confetes */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Container das Bexigas */
+        #balloons-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            overflow: hidden;
+        }
+
+        .balloon {
+            position: absolute;
+            bottom: -150px;
+            width: 55px;
+            height: 70px;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            opacity: 0.85;
+            animation: floatUp linear infinite;
+            box-shadow: inset -8px -8px 15px rgba(0, 0, 0, 0.25);
+        }
+
+        .balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            width: 2px;
+            height: 25px;
+            background: rgba(255, 255, 255, 0.6);
+            transform: translateX(-50%);
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.9; }
+            100% { transform: translateY(-120vh) rotate(20deg); opacity: 0; }
+        }
+
+        /* ================= TÍTULO GIGANTE CAINDO E KIKANDO ================= */
+        #titulo-maluco {
+            font-weight: 900;
+            text-align: center;
+            background: linear-gradient(90deg, #ffdd00, #ff6b6b, #4ecdc4, #ffdd00);
+            background-size: 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: brilhoTexto 3s linear infinite;
+            filter: drop-shadow(0 0 25px rgba(255, 221, 0, 0.45));
+            z-index: 50;
+            user-select: none;
+            line-height: 1.05;
+        }
+
+        /* Estado inicial: gigante, tampando a tela e caindo kikando */
+        .modo-gigante-kikando {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            font-size: clamp(4rem, 15vw, 12rem);
+            width: 95vw;
+            transform: translate(-50%, -50%);
+            animation: brilhoTexto 3s linear infinite, cairKikando 1.8s cubic-bezier(0.28, 0.84, 0.42, 1) forwards !important;
+        }
+
+        @keyframes cairKikando {
+            0% {
+                transform: translate(-50%, -130vh) scale(1.6) rotate(-8deg);
+                opacity: 1;
+            }
+            30% {
+                transform: translate(-50%, -40%) scale(1.25) rotate(5deg);
+            }
+            48% {
+                transform: translate(-50%, -70%) scale(1.1) rotate(-4deg);
+            }
+            65% {
+                transform: translate(-50%, -42%) scale(0.95) rotate(3deg);
+            }
+            80% {
+                transform: translate(-50%, -58%) scale(0.75) rotate(-2deg);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(0.6) rotate(0deg);
+            }
+        }
+
+        /* Enquanto estiver pulando pela tela depois de cair */
+        .modo-maluco {
+            position: fixed;
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            transition: top 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), left 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.25s ease;
+        }
+
+        /* Quando ele rolar a tela e o título voltar para o lugar */
+        .modo-normal {
+            position: relative !important;
+            top: auto !important;
+            left: auto !important;
+            transform: none !important;
+            font-size: clamp(2.6rem, 6vw, 4.2rem);
+            transition: all 0.5s ease;
+            margin-bottom: 25px;
+        }
+
+        @keyframes brilhoTexto {
+            0% { background-position: 0%; }
+            100% { background-position: 300%; }
+        }
+
+        /* Conteúdo principal da mensagem */
+        #conteudo-mensagem {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 90px 20px 40px;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 20;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        #conteudo-mensagem.visivel {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card-msg {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 35px;
+            margin-top: 20px;
+            line-height: 1.7;
+            font-size: 1.2rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        .seta-baixo {
+            margin-top: 60px;
+            font-size: 1.1rem;
+            color: #ffdd00;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(10px); }
+            60% { transform: translateY(5px); }
+        }
+
+        /* Espaçador gigante para descer bastante */
+        #jornada-scroll {
+            height: 8000px;
+            position: relative;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            align-items: center;
+            padding: 100px 20px;
+            text-align: center;
+        }
+
+        .placa-scroll {
+            background: rgba(0, 0, 0, 0.45);
+            padding: 18px 30px;
+            border-radius: 15px;
+            border: 1px dashed rgba(255, 221, 0, 0.5);
+            font-size: 1.3rem;
+            color: #ffeaa7;
+        }
+
+        /* ================= SEÇÃO FINAL DO VALE ================= */
+        #secao-vale {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 20;
+            text-align: center;
+        }
+
+        #btn-resgatar {
+            background: linear-gradient(135deg, #f1c40f, #f39c12);
+            color: #111;
+            border: none;
+            padding: 20px 45px;
+            font-size: 1.6rem;
+            font-weight: 800;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(241, 196, 15, 0.5);
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #btn-resgatar:hover {
+            transform: scale(1.07);
+            box-shadow: 0 15px 40px rgba(241, 196, 15, 0.7);
+        }
+
+        /* Cartão Dourado VIP com EFEITO DE REFLEXO DE LUZ PASSANDO */
+        #vale-vip {
+            display: none;
+            margin-top: 35px;
+            background: linear-gradient(135deg, #d4af37 0%, #fff3a0 35%, #ffd700 65%, #b8860b 100%);
+            color: #1a1a1a;
+            max-width: 520px;
+            width: 100%;
+            padding: 42px 30px;
+            border-radius: 22px;
+            border: 4px solid #fffbe6;
+            box-shadow: 0 25px 65px rgba(255, 215, 0, 0.55), inset 0 0 25px rgba(255, 255, 255, 0.4);
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden; /* Essencial para o brilho não sair para fora */
+        }
+
+        /* Faixa de reflexo de luz passando por cima do vale */
+        #vale-vip::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(
+                120deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.75) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: skewX(-25deg);
+            animation: reflexoLuz 3s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes reflexoLuz {
+            0% { left: -120%; }
+            55%, 100% { left: 160%; }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        #vale-vip h2 {
+            font-size: 2rem;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        #vale-vip .valor {
+            font-size: 3.6rem;
+            font-weight: 900;
+            margin: 15px 0;
+            color: #0b5345;
+            text-shadow: 0 2px 4px rgba(255, 255, 255, 0.6);
+        }
+
+        #vale-vip p {
+            font-size: 1.25rem;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .selo {
+            margin-top: 22px;
+            font-size: 0.9rem;
+            opacity: 0.85;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* Player oculto do YouTube */
+        #youtube-player {
+            position: fixed;
+            width: 1px;
+            height: 1px;
+            left: -10px;
+            bottom: -10px;
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. TELA INICIAL PRETA -->
+    <div id="login-screen">
+        <p>Digite seu nome completo:</p>
+        <input type="text" id="nome-input" autocomplete="off">
+        <button id="btn-verificar">Verificar</button>
+        <div id="msg-status"></div>
+    </div>
+
+    <!-- 2. TELA DE FESTA -->
+    <div id="party-screen">
+        <canvas id="confetti-canvas"></canvas>
+        <div id="balloons-container"></div>
+
+        <!-- Áudios configurados no topo do script.js -->
+        <audio id="audio-efeito" preload="auto"></audio>
+        <div id="youtube-player" aria-hidden="true"></div>
+
+        <!-- Título gigante que cai kikando e depois fica pulando até ele rolar a página -->
+        <h1 id="titulo-maluco" class="modo-gigante-kikando">Parabéns,<br>Gabriel! 🎉</h1>
+
+        <!-- Mensagem (revelada automaticamente quando ele rolar a tela) -->
+        <div id="conteudo-mensagem">
+            <div id="ancora-titulo"></div>
+            <div class="card-msg">
+                <p>Feliz aniversário, Musquito! </p>
+                <p style="margin-top: 15px;">
+                    Que seu novo ciclo seja cheio de saúde, conquistas, risadas e muito sucesso.
+                    Como todo grande amigo merece um presente à altura, preparei uma recompensa lendária lá embaixo.
+                </p>
+            </div>
+            <div class="seta-baixo">⬇️ Desça a página para resgatar seu vale ⬇️</div>
+        </div>
+
+        <!-- Espaço longo para descer com sensibilidade reduzida -->
+        <div id="jornada-scroll">
+            <div class="placa-scroll">Continua descendo...</div>
+            <div class="placa-scroll">Calma, vale a pena...</div>
+            <div class="placa-scroll">Mais um pouquinho, já tá quase chegando! </div>
+            <div class="placa-scroll">Tá cansando o dedo? Falta pouco!</div>
+        </div>
+
+        <!-- Seção Final -->
+        <div id="secao-vale">
+            <button id="btn-resgatar">Resgatar vale</button>
+
+            <div id="vale-vip">
+                <h2>🎁 Vale VIP Oficial 🎁</h2>
+                <div class="valor">R$ 5,00</div>
+                <p>
+                    Parabéns, você ganhou um vale de 5 Reais do <strong>Vitor Cardoso Lemes</strong>,
+                    apresente o vale a ele e receba em até 1 minuto!
+                </p>
+                <div class="selo">AUTÊNTICO • USO ÚNICO • SEM JUROS</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script src="script.js"></script>
+</body>
+</html>
